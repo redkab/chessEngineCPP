@@ -5,12 +5,18 @@ using namespace std;
 
 int main()
 {
-    Board board;
+    Board board;    
     board.print();
     Move m;
     string s = "e2e3";
-    parseMove(s, m);
+
+    /*parseMove(s, m);
     cout<<m.sr<<' '<<m.er<<' '<<m.sc<<' '<<m.ec<<'\n';
     string r = moveToString(m);
-    cout<<r<<endl;
+    cout<<r<<endl;*/
+
+    if(parseMove(s,m) && board.isLegal(m)){
+        board.makeMove(m);
+        board.print();
+    }
 }

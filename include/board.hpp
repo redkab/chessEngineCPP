@@ -1,6 +1,7 @@
 #pragma once
 #include<utility>
-#include "move.hpp"
+#include<vector>
+#include "moves.hpp"
 class Board
 {
     private:
@@ -24,4 +25,20 @@ class Board
         bool isValidRookMove(Move m);
         bool isValidQueenMove(Move m);
         bool isValidKingMove(Move m);
+
+        bool turn;
+        std::vector<bool> wpMove2,bpMove2;
+        bool wKingMoved,bKingMoved;
+        bool wRookLMoved,wRookRMoved;
+        bool bRookLMoved,bRookRMoved;
+
+
+        bool isValidPawnMove(Move m);
+        bool isInCheck(bool colour);
+        bool isLegal(Move m);
+        bool isBlack(char c);
+        bool isWhite(char c);
+        bool isTeam(char a,char b);
+
+        void makeMove(Move m);
 };

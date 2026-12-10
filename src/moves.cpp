@@ -15,6 +15,8 @@ bool parseMove(string &input, Move &m)
    m.er = er;
    m.ec = ec;
 
+   if(input.length() == 5) m.promo = input[4];
+   
    return 1;
 }
 
