@@ -41,4 +41,9 @@ class Board
         bool isTeam(char a,char b);
 
         void makeMove(Move m);
+
+        bool isCheckMate();
+        bool isStaleMate();
+
+        std::vector<Move> generateLegalMoves();
 };

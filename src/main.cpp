@@ -15,8 +15,10 @@ int main()
     string r = moveToString(m);
     cout<<r<<endl;*/
 
-    if(parseMove(s,m) && board.isLegal(m)){
+    /*if(parseMove(s,m) && board.isLegal(m)){
         board.makeMove(m);
         board.print();
-    }
+    }*/
+
+    cout << board.generateLegalMoves().size() << endl;
 }

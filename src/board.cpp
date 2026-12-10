@@ -510,7 +510,7 @@ bool Board::isLegal(Move m)
     if(piece == '.') return false;
     if(isTeam(piece,b[er][ec]))return false;
     if(turn != isWhite(piece)) return false;
-    
+
     bool valid = false;
 
     switch(piece)
@@ -541,4 +541,143 @@ bool Board::isLegal(Move m)
     
     if(temp.isInCheck(colour))return false;
     return valid;
+}
+
+bool Board::isCheckMate()
+{
+    return generateLegalMoves().empty() && isInCheck(turn);
+}
+
+bool Board::isStaleMate()
+{
+    return generateLegalMoves().empty() && !isInCheck(turn);
+}
+
+vector<Move> Board::generateLegalMoves()
+{
+    vector<Move> moves;
+    moves.reserve(40);
+
+    int dr[4] = {0,0,1,-1};
+    int dc[4] = {1,-1,0,0};
+    
+    int dgr[4] = {1,1,-1,-1};
+    int dgc[4] = {-1,1,-1,1};
+
+    int dnr[8] = {-2,-2,-1,-1,1,1,2,2};
+    int dnc[8] = {-1,1,-2,2,-2,2,-1,1};
+
+    for(int sr=0;sr<8;sr++)
+    {
+        for(int sc=0;sc<8;sc++)
+        {
+            char p = b[sr][sc];
+            if(p == '.' || turn != isWhite(p)) continue;
+
+            if(p == 'Q' || p == 'R' || p == 'q' || p == 'r')
+            {
+                for(int i=0;i<4;i++)
+                {
+                    int r = sr + dr[i],c = sc + dc[i];
+                    while(isInside(r,c))
+                    {
+                        if(b[r][c] == '.')
+                        {
+                            if(isLegal({sr,sc,r,c})) moves.push_back({sr,sc,r,c});
+                        }
+                        else
+                        {
+                            if(!isTeam({sr,sc},{r,c}) && isLegal({sr,sc,r,c})) moves.push_back({sr,sc,r,c});
+                            break;
+                        }
+                    
+                        r += dr[i],c += dc[i];
+                    }
+                }
+            }
+
+            if(p == 'Q' || p == 'B' || p == 'q' || p == 'b')
+            {
+                for(int i=0;i<4;i++)
+                {
+                    int r = sr + dgr[i],c = sc + dgc[i];
+                    while(isInside(r,c))
+                    {   
+                        if(b[r][c] == '.')
+                        {
+                            if(isLegal({sr,sc,r,c})) moves.push_back({sr,sc,r,c});
+                        }
+                        else
+                        {
+                            if(!isTeam({sr,sc},{r,c}) && isLegal({sr,sc,r,c})) moves.push_back({sr,sc,r,c});
+                            break;
+                        }
+                    
+                        r += dgr[i],c += dgc[i];
+                    }
+                }
+            }
+
+            if(p == 'N' || p == 'n')
+            {
+                for(int i=0;i<8;i++)
+                {
+                    int r = sr + dnr[i],c = sc + dnc[i];
+                    if(isLegal({sr,sc,r,c})) moves.push_back({sr,sc,r,c});
+                }
+            }
+
+            if(p == 'K' || p == 'k')
+            {
+                for(int i=0;i<4;i++)
+                {
+                    int r = sr + dr[i],c = sc + dc[i];
+                    if(isLegal({sr,sc,r,c})) moves.push_back({sr,sc,r,c});
+
+                    r = sr + dgr[i],c = sc + dgc[i];
+                    if(isLegal({sr,sc,r,c})) moves.push_back({sr,sc,r,c});
+                }
+                
+                if(sc == 4)
+                {
+                    if(isLegal({sr,sc,sr,sc + 2})) moves.push_back({sr,sc,sr,sc + 2});
+                    if(isLegal({sr,sc,sr,sc - 2})) moves.push_back({sr,sc,sr,sc - 2});
+                }
+            }
+
+            if(p == 'P' || p == 'p')
+            {
+                int dir = (isWhite(p) ? -1 : 1);
+                int pRow = (isWhite(p) ? 0 : 7);
+
+                Move pos[4] = {
+                    {sr,sc,sr + dir,sc},
+                    {sr,sc,sr + 2*dir,sc},
+                    {sr,sc,sr + dir,sc - 1},
+                    {sr,sc,sr + dir,sc + 1}
+                };
+
+                for(Move m : pos)
+                {
+                    if(isLegal(m))
+                    {
+                        if(m.er == pRow)
+                        {
+                            for(char pPiece : {'Q','R','N','B'})
+                            {
+                                m.promo = (isWhite(p) ? pPiece : tolower(pPiece));
+                                moves.push_back(m);
+                            }
+                        }
+                        else
+                        {
+                            moves.push_back(m);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return moves;
 }
